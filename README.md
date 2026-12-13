@@ -1,6 +1,10 @@
 # Ishani OS
 
-Ishani OS is a local-first Flask and SQLite app for tracking tasks, decisions, patterns, memories, weekly reviews, and personal workflows in one place.
+![Ishani OS Command Center with sample tasks](assets/editorial-cover.png)
+
+I built this local Flask and SQLite workspace to keep tasks, decisions and weekly reviews together. The portfolio walkthrough follows a sample task through edits, Trash and recovery. The screenshot uses sample records.
+
+[Portfolio exhibit](https://arni1596.github.io/projects/ishani-os/)
 
 ## Review the task lifecycle
 
