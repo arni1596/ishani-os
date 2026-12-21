@@ -1,210 +1,50 @@
 # Ishani OS
 
-![Ishani OS Command Center with sample tasks](assets/editorial-cover.png)
+Ishani OS takes tasks, notes, reflections, decisions, and weekly-review text from a local Flask UI and writes those records to a SQLite file on disk. It exists so that work stays on the machine, including items moved to Trash that can be restored later.
 
-I built this local Flask and SQLite workspace to keep tasks, decisions and weekly reviews together. The portfolio walkthrough follows a sample task through edits, Trash and recovery. The screenshot uses sample records.
+## Run It Locally
 
-[Portfolio exhibit](https://arni1596.github.io/projects/ishani-os/)
-
-## Review the task lifecycle
-
-[Open the portfolio case study](https://arni1596.github.io/projects/ishani-os/) for a captured Command Center with example tasks. In a local walkthrough, add a sample task, change its priority and status, move it to Trash, then restore it. The task should return to the active list. This flow exercises record updates and soft deletion against the local SQLite store.
-
-## Product Overview
-
-Ishani OS gives me one local workspace for information that would normally be split across notes, task lists, reminders, and conversations.
-
-The app is built with Flask, SQLite, Jinja templates, HTML, CSS, and JavaScript. It runs locally and stores data on the user's machine.
-
-This project is not meant to be a generic journal app or a chatbot. I built it as a structured Flask project with real database-backed workflows, saved history, and recoverable deleted records.
-
-## Why I Built It
-
-I built Ishani OS because I wanted a private system for tracking what needs attention, saving useful context, working through decisions, and reviewing the week without depending on a cloud-based tool.
-
-I also wanted to practice full-stack development through a project that behaves like a real app: multiple routes, persistent data, editable records, soft delete, restore behavior, and a clear interface.
-
-## Current Features
-
-### Dashboard
-
-The Dashboard shows active tasks and the next useful move. Tasks can be added, edited, updated by priority and status, and moved to Trash.
-
-### Pattern Check
-
-Pattern Check saves reflection entries that break down a thought or situation into a pattern, need, reality check, and next step. Deleted reflections can be restored from Trash.
-
-### Memory Vault
-
-Memory Vault stores notes, project context, reminders, and reference material. Saved memories can be renamed, moved to Trash, and restored.
-
-### Decision Guide
-
-Decision Guide helps work through a decision by identifying whether the decision is mainly about stability, growth, balance, or timing. Decision history is saved so past decisions can be reviewed later.
-
-### Weekly Review
-
-Weekly Review pulls together wins, lessons, and next steps for the week. Reviews can be saved and moved to Trash when they are no longer needed.
-
-### Reset Mode
-
-Reset Mode is a simple page for slowing down and choosing the next step when things feel scattered.
-
-### Trash and Restore
-
-Ishani OS uses soft delete behavior instead of permanently removing records right away. Deleted tasks, memories, reflections, decisions, reviews, folders, and workspace threads can be restored from Trash.
-
-## Tech Stack
-
-- Python
-- Flask
-- SQLite
-- Jinja templates
-- HTML
-- CSS
-- JavaScript
-- Optional local Ollama integration
-
-## Screenshots
-
-### Dashboard
-![Dashboard](assets/screenshots/command-center.png)
-
-### Pattern Check
-![Pattern Check](assets/screenshots/pattern-check.png)
-
-### Memory Vault
-![Memory Vault](assets/screenshots/memory-vault.png)
-
-### Decision Guide
-![Decision Guide](assets/screenshots/decision-guide.png)
-
-### Weekly Review
-![Weekly Review](assets/screenshots/weekly-review.png)
-
-### Trash and Restore
-![Trash and Restore](assets/screenshots/trash-restore.png)
-
-## Demo Flow
-
-A simple demo flow for the app:
-
-1. Add a few tasks on the Dashboard.
-2. Save a Pattern Check entry using safe sample text.
-3. Add a Memory Vault note.
-4. Work through a decision in Decision Guide.
-5. Save a Weekly Review.
-6. Move one or two records to Trash.
-7. Restore them from the Trash page.
-
-This flow shows the main CRUD behavior, saved history, and soft-delete system.
-
-## Installation
-
-Clone the repository:
-
-```powershell
+```sh
 git clone https://github.com/arni1596/ishani-os.git
-cd ishani-os
-```
-
-Create and activate a virtual environment:
-
-```powershell
-python -m venv venv
-.\venv\Scripts\activate
-```
-
-Install dependencies:
-
-```powershell
-pip install -r requirements.txt
-```
-
-Run the app:
-
-```powershell
+cd ishani-os && python3 -m venv .venv && . .venv/bin/activate && python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open the app in your browser:
+Open http://127.0.0.1:5000. Workspace chat and file analysis call a local Ollama server at `http://localhost:11434` with model `llama3`; the dashboard, memory, decision, review, and trash flows run without it.
+
+## How It Works & Trade-offs
+
+- Flask routes render Jinja templates. `init_db()` runs on import, creates `database.db` in the process working directory, and adds missing columns with `ALTER TABLE` so older files keep working.
+- SQLite uses the default rollback journal (`PRAGMA journal_mode` is `delete`). Connections do not set `PRAGMA foreign_keys=ON`, so the declared folder/thread foreign keys are not enforced.
+- Deletes set `deleted_at` to `datetime.now().isoformat()` (naive local time, no offset). Restore clears `deleted_at` by primary key. Titles are not unique, so two tasks can share the same text and restore cannot collide on ID.
+- Restoring a folder also clears `deleted_at` on every thread with that `folder_id`, including threads that were deleted on their own.
+- Pattern Check and Decision Guide score keywords in process. Weekly reviews store wins, lessons, and next steps as JSON text. Memory search loads active memories and the latest 80 chat rows, then filters with Python substring checks.
+- `python app.py` starts Flask with `debug=True` on the default local bind. There is no login, no second writer process, and no extra indexes beyond primary keys. A larger history means full-table reads, a single SQLite writer, and a growing `chat_history` table. Concurrent browsers on one file will serialize writes and can hit `database is locked`.
+
+## Verification
+
+This repository has no pytest suite. Import and HTTP checks against the running app:
 
 ```text
-http://127.0.0.1:5000
+$ python3 -c "from app import app; c=app.test_client();
+print('GET /', c.get('/').status_code)
+print('POST /add-task', c.post('/add-task', data={'title':'Pay Q3 contractor invoice #4419 before 17:00 IST','priority':'High'}).status_code)
+print('POST /restore/not_a_table/1', c.post('/restore/not_a_table/1').status_code)"
+GET / 200
+POST /add-task 302
+POST /restore/not_a_table/1 400
+
+$ curl -sS -o /dev/null -w "GET / %{http_code}\n" http://127.0.0.1:5000/
+GET / 200
+$ curl -sS -D - -o /dev/null -X POST http://127.0.0.1:5000/add-task \
+    --data-urlencode "title=Renew TLS cert for staging.example.net by 2026-12-31T23:59:00+05:30" \
+    --data-urlencode "priority=High"
+HTTP/1.1 302 FOUND
+Location: /
+$ curl -sS -o /dev/null -w "/memory %{http_code}\n" http://127.0.0.1:5000/memory
+/memory 200
+$ curl -sS -o /dev/null -w "/trash %{http_code}\n" http://127.0.0.1:5000/trash
+/trash 200
 ```
 
-## Project Structure
-
-```text
-ishani-os/
-|-- app.py
-|-- requirements.txt
-|-- README.md
-|-- LICENSE
-|-- templates/
-|   |-- base.html
-|   |-- dashboard.html
-|   |-- memory.html
-|   |-- pattern.html
-|   |-- decision.html
-|   |-- review.html
-|   |-- reset.html
-|   |-- chat.html
-|   `-- trash.html
-|-- static/
-|   |-- style.css
-|   `-- script.js
-`-- assets/
-    `-- screenshots/
-```
-
-## Database and Privacy Note
-
-Ishani OS uses SQLite to store data locally on your machine. When the app runs, it creates a local database file for tasks, memories, reflections, decisions, reviews, and deleted items.
-
-Because the app can contain personal notes and uploaded files, local data files should not be committed to GitHub. The `.gitignore` excludes files such as:
-
-- database.db
-- uploads/
-- .env
-- venv/
-- __pycache__/
-
-The app also includes optional local Ollama support for workspace responses. If used, Ollama runs on the user's machine through `http://localhost:11434`. This is optional and is not required for the main dashboard, memory, decision, review, or trash workflows.
-
-## What I Learned
-
-This project helped me practice building a small but complete Flask application with database-backed workflows.
-
-I worked on:
-
-- Designing routes for multiple connected features.
-- Creating reusable Jinja templates.
-- Storing and updating records with SQLite.
-- Adding soft-delete and restore behavior with `deleted_at` timestamps.
-- Improving UI wording so the app feels clear instead of cluttered.
-- Preparing a project for GitHub with screenshots, a README, a license, and a clean `.gitignore`.
-
-## Future Improvements
-
-Future improvements I would like to add:
-
-- Better folder organization for saved memories and workspace threads.
-- Search and filtering across saved entries.
-- A cleaner empty-state design for each page.
-- More detailed weekly review trends over time.
-- Optional local model support through Ollama.
-- Export options for saved reviews or memories.
-- More automated tests for routes and database behavior.
-
-## Technical Highlights
-
-- Built a Flask and SQLite application with database-backed workflows for tasks, memories, reflections, decisions, and weekly reviews.
-- Added soft-delete and restore behavior with `deleted_at` timestamps so records can be recovered instead of permanently removed right away.
-- Used Jinja templates to keep the interface modular across the main feature areas.
-- Designed a local-first structure where the database and uploaded files stay on the user's machine and are excluded from GitHub.
-- Organized the app around clear feature areas: Dashboard, Pattern Check, Memory Vault, Decision Guide, Weekly Review, Reset Mode, and Trash.
-
-## License
-
-This project is licensed under the MIT License.
+Public walkthrough: https://arni1596.github.io/projects/ishani-os/

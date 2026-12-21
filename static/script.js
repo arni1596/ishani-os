@@ -4,9 +4,6 @@ document.addEventListener("DOMContentLoaded", () => {
     initializeMemoryRename();
 });
 
-/* ------------------------------
-   Theme: load saved preference
---------------------------------*/
 function initializeTheme() {
     const savedTheme = localStorage.getItem("theme");
 
@@ -17,9 +14,6 @@ function initializeTheme() {
     }
 }
 
-/* ------------------------------
-   Theme: toggle button
---------------------------------*/
 function initializeThemeToggle() {
     const toggle = document.getElementById("theme-toggle");
 
@@ -37,9 +31,6 @@ function initializeThemeToggle() {
     });
 }
 
-/* ------------------------------
-   Update button label
---------------------------------*/
 function updateThemeToggleLabel(toggle) {
     if (!toggle) return;
 

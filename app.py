@@ -144,7 +144,6 @@ def init_db():
         )
     """)
 
-    # migrations for older databases
     add_column_if_missing(conn, "memories", "folder_id", "INTEGER")
     add_column_if_missing(conn, "chat_history", "thread_id", "INTEGER")
     add_column_if_missing(conn, "decision_history", "questions", "TEXT DEFAULT '[]'")

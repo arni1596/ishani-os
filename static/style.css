@@ -65,8 +65,6 @@ body {
     color: var(--text);
 }
 
-/* ----- app shell ----- */
-
 .layout,
 .app-shell {
     min-height: 100vh;
@@ -195,8 +193,6 @@ body.dark-mode .sidebar {
     min-height: calc(100vh - 60px);
 }
 
-/* ----- headers and shared panels ----- */
-
 .page-header {
     margin-bottom: 28px;
 }
@@ -261,8 +257,6 @@ body.dark-mode .sidebar {
     font-size: 18px;
     color: var(--heading);
 }
-
-/* ----- inputs ----- */
 
 .form-panel input,
 .form-panel select,
@@ -355,8 +349,6 @@ li {
     line-height: 1.5;
 }
 
-/* ----- tasks and cards ----- */
-
 .task-list {
     display: flex;
     flex-direction: column;
@@ -384,8 +376,6 @@ li {
     gap: 10px;
     flex-wrap: wrap;
 }
-
-/* ----- legacy chat layout support ----- */
 
 .chat-page-grid {
     display: grid;
@@ -448,8 +438,6 @@ body:not(.dark-mode) .tool-stack button.active-tool {
     gap: 10px;
     font-weight: 600;
 }
-
-/* ----- new workspace layout ----- */
 
 .chat-layout {
     display: grid;
@@ -549,8 +537,6 @@ body.dark-mode .thread-row {
     border-radius: 12px;
     font-size: 13px;
 }
-
-/* ----- chat area ----- */
 
 .chat-shell {
     max-width: 100%;
@@ -730,8 +716,6 @@ body.dark-mode .message-body blockquote {
     margin-bottom: 8px;
 }
 
-/* ----- memory ----- */
-
 .memory-results {
     margin-top: 12px;
     display: flex;
@@ -750,8 +734,6 @@ body.dark-mode .message-body blockquote {
 .memory-card-clickable {
     cursor: pointer;
 }
-
-/* ----- dark mode surfaces ----- */
 
 body.dark-mode {
     background:
@@ -797,8 +779,6 @@ body.dark-mode .message-body h3,
 body.dark-mode .message-body h4 {
     color: #dbeafe;
 }
-
-/* ----- responsive ----- */
 
 @media (max-width: 1100px) {
     .chat-page-grid,
@@ -855,9 +835,6 @@ body.dark-mode .message-body h4 {
     }
 }
 
-/* ===== BEST VISUAL FOLDER DESIGN ===== */
-
-/* Card container */
 .folder-node {
     margin-top: 10px;
     border-radius: 16px;
@@ -871,14 +848,12 @@ body.dark-mode .folder-node {
     background: rgba(255, 255, 255, 0.03);
 }
 
-/* Row layout */
 .folder-row {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-/* Folder title */
 .folder-name {
     font-size: 16px;
     font-weight: 700;
@@ -888,14 +863,12 @@ body.dark-mode .folder-node {
     overflow-wrap: anywhere;
 }
 
-/* Button row */
 .folder-action-group {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
 }
 
-/* Buttons */
 .folder-action-group .thread-action-btn {
     padding: 6px 10px;
     font-size: 12px;
@@ -910,7 +883,6 @@ body.dark-mode .folder-node {
     transform: translateY(-1px);
 }
 
-/* Delete = subtle danger */
 .folder-action-group .delete-folder-btn {
     background: #991b1b;
 }
@@ -919,14 +891,12 @@ body.dark-mode .folder-node {
     background: #7f1d1d;
 }
 
-/* Nested folders (clean indent) */
 .folder-children {
     margin-top: 10px;
     padding-left: 14px;
     border-left: 2px solid var(--border);
 }
 
-/* Thread rows (match design) */
 .thread-row {
     display: flex;
     justify-content: space-between;
@@ -938,20 +908,16 @@ body.dark-mode .folder-node {
     border: 1px solid var(--border);
 }
 
-/* Thread title */
 .thread-title {
     font-weight: 600;
     font-size: 14px;
     flex: 1;
 }
 
-/* Clean active state */
 .thread-row.active-thread {
     outline: 2px solid var(--blue);
     background: rgba(37, 99, 235, 0.08);
 }
-
-/* ===== premium folder + thread tree ===== */
 
 .folder-node {
     margin-top: 10px;
@@ -1115,7 +1081,7 @@ body.dark-mode .folder-toggle-btn:hover {
         flex-direction: column;
         align-items: stretch;
     }
-}/* ===== Ishani OS advanced page polish ===== */
+}
 
 .active-nav {
     background: rgba(255, 255, 255, 0.11) !important;
@@ -1168,8 +1134,6 @@ body.dark-mode .folder-toggle-btn:hover {
 .task-actions form {
     margin: 0;
 }
-
-/* ===== command-center refinement ===== */
 
 body,
 body.dark-mode {
@@ -1379,8 +1343,6 @@ button:hover {
     }
 }
 
-/* ===== Command Center task polish ===== */
-
 .task-card {
     background: #f8fbff;
     border: 1px solid rgba(15, 23, 42, 0.08);
@@ -1443,8 +1405,6 @@ body.dark-mode .task-edit-form select {
 .task-actions .danger-btn:hover {
     background: #7f1d1d;
 }
-
-/* ===== Pattern Check textarea polish ===== */
 
 textarea,
 .form-panel textarea {
