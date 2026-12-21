@@ -1,0 +1,2 @@
+# The Flask application is Python; exclude HTML templates from language statistics.
+*.html linguist-detectable=false
